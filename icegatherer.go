@@ -365,6 +365,10 @@ func (g *ICEGatherer) renominationOptions() []ice.AgentOption {
 		opts = append(opts, ice.WithAutomaticRenomination(interval))
 	}
 
+	if renom.nominationAttribute != nil {
+		opts = append(opts, ice.WithNominationAttribute(*renom.nominationAttribute))
+	}
+
 	return opts
 }
 

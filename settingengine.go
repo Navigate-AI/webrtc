@@ -118,10 +118,11 @@ type SettingEngine struct {
 }
 
 type renominationSettings struct {
-	enabled           bool
-	generator         ice.NominationValueGenerator
-	automatic         bool
-	automaticInterval *time.Duration
+	enabled             bool
+	generator           ice.NominationValueGenerator
+	automatic           bool
+	automaticInterval   *time.Duration
+	nominationAttribute *uint16
 }
 
 // NominationValueGenerator generates nomination values for ICE renomination.
@@ -150,7 +151,17 @@ func WithRenominationInterval(interval time.Duration) RenominationOption {
 	}
 }
 
+// WithRenominationAttribute sets the STUN attribute type to use for ICE renomination.
+func WithRenominationAttribute(nominationAttribute uint16) RenominationOption {
+	return func(cfg *renominationSettings) {
+		attr := nominationAttribute
+		cfg.nominationAttribute = &attr
+	}
+}
+
 var errInvalidRenominationInterval = errors.New("renomination interval must be greater than zero")
+
+var errInvalidRenominationAttribute = errors.New("invalid nomination attribute type")
 
 // SetICERenomination configures ICE renomination using options for generator and scheduling.
 // Manual control is not exposed yet. This always enables automatic renomination with the default
@@ -171,10 +182,15 @@ func (e *SettingEngine) SetICERenomination(options ...RenominationOption) error 
 		cfg.generator = ice.DefaultNominationValueGenerator()
 	}
 
+	if cfg.nominationAttribute != nil && *cfg.nominationAttribute == 0x0000 {
+		return errInvalidRenominationAttribute
+	}
+
 	e.renomination.enabled = true
 	e.renomination.generator = cfg.generator
 	e.renomination.automatic = true
 	e.renomination.automaticInterval = cfg.automaticInterval
+	e.renomination.nominationAttribute = cfg.nominationAttribute
 
 	return nil
 }
