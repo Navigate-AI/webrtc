@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2023 The Pion community <https://pion.ly>
+// SPDX-FileCopyrightText: 2026 The Pion community <https://pion.ly>
 // SPDX-License-Identifier: MIT
 
 package webrtc
@@ -345,7 +345,6 @@ func TestICECandidateExtensions_ToJSON(t *testing.T) {
 	}
 
 	for _, cand := range candidates {
-		cand := cand
 		candidate, err := ice.UnmarshalCandidate(cand.candidate)
 		assert.NoError(t, err)
 

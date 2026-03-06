@@ -1,8 +1,7 @@
-// SPDX-FileCopyrightText: 2023 The Pion community <https://pion.ly>
+// SPDX-FileCopyrightText: 2026 The Pion community <https://pion.ly>
 // SPDX-License-Identifier: MIT
 
 //go:build !js
-// +build !js
 
 package webrtc
 
@@ -562,7 +561,7 @@ func TestEnableDataChannelBlockWrite(t *testing.T) {
 	rawDC := <-detachChan
 	assert.NoError(t, rawDC.SetWriteDeadline(time.Now().Add(time.Second)))
 	buf := make([]byte, 1000)
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		_, err = rawDC.Write(buf)
 		if err != nil {
 			break
@@ -690,6 +689,7 @@ func TestSettingEngine_DTLSSetters(t *testing.T) {
 	se.SetDTLSRootCAs(rootCAs)
 	se.SetDTLSKeyLogWriter(&keyBuf)
 	se.SetDTLSCipherSuites(dtls.TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8, dtls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256)
+	se.SetDTLSSupportedProtocols("webrtc")
 
 	called := false
 	se.SetDTLSCustomerCipherSuites(func() []dtls.CipherSuite {
@@ -712,6 +712,7 @@ func TestSettingEngine_DTLSSetters(t *testing.T) {
 		dtls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
 	}, se.dtls.cipherSuites)
 	_ = se.dtls.customCipherSuites()
+	assert.Equal(t, []string{"webrtc"}, se.dtls.supportedProtocols)
 	assert.True(t, called)
 }
 

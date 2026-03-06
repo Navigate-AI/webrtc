@@ -1,8 +1,7 @@
-// SPDX-FileCopyrightText: 2023 The Pion community <https://pion.ly>
+// SPDX-FileCopyrightText: 2026 The Pion community <https://pion.ly>
 // SPDX-License-Identifier: MIT
 
 //go:build !js
-// +build !js
 
 package webrtc
 
@@ -1316,7 +1315,7 @@ func TestICEGatherer_StaticLocalCredentialsVNet(t *testing.T) { //nolint:cyclop
 
 	parseCreds := func(sdp string) (string, string) {
 		var ufrag, pwd string
-		for _, l := range strings.Split(sdp, "\n") {
+		for l := range strings.SplitSeq(sdp, "\n") {
 			l = strings.TrimSpace(l)
 			if after, ok := strings.CutPrefix(l, "a=ice-ufrag:"); ok {
 				ufrag = after
@@ -2398,6 +2397,34 @@ func TestICEGatherer_RenominationSwitchesPair(t *testing.T) { //nolint:cyclop
 	assert.NotNil(t, finalPair)
 	sendAndExpect(t, offerDC, recvCh, "after-switch")
 	assert.False(t, initialPair.Remote.Equal(finalPair.Remote), "expected remote candidate to change after renomination")
+}
+
+func TestICEGatherer_GracefulCloseDuringAgentActivity(t *testing.T) {
+	lim := test.TimeOut(time.Second * 10)
+	defer lim.Stop()
+
+	gatherer, err := NewAPI().NewICEGatherer(ICEGatherOptions{})
+	assert.NoError(t, err)
+
+	onStateChangeCalled := make(chan struct{})
+
+	gatherer.OnStateChange(func(state ICEGathererState) {
+		if state == ICEGathererStateComplete {
+			close(onStateChangeCalled)
+
+			// Yield the agent goroutine long enough for GracefulClose
+			// to acquire g.lock before we return and hit g.lock too.
+			time.Sleep(50 * time.Millisecond)
+		}
+	})
+
+	err = gatherer.Gather()
+	assert.NoError(t, err)
+
+	<-onStateChangeCalled
+
+	err = gatherer.GracefulClose()
+	assert.NoError(t, err)
 }
 
 func buildRenominationVNetPair(

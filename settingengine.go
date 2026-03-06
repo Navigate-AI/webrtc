@@ -1,8 +1,7 @@
-// SPDX-FileCopyrightText: 2023 The Pion community <https://pion.ly>
+// SPDX-FileCopyrightText: 2026 The Pion community <https://pion.ly>
 // SPDX-License-Identifier: MIT
 
 //go:build !js
-// +build !js
 
 package webrtc
 
@@ -58,7 +57,7 @@ type SettingEngine struct {
 		MulticastDNSMode         ice.MulticastDNSMode
 		MulticastDNSHostName     string
 		UsernameFragment         string
-		Password                 string
+		Password                 string //nolint:gosec // not a secret.
 		IncludeLoopbackCandidate bool
 	}
 	replayProtection struct {
@@ -82,6 +81,7 @@ type SettingEngine struct {
 		clientHelloMessageHook        func(handshake.MessageClientHello) handshake.Message
 		serverHelloMessageHook        func(handshake.MessageServerHello) handshake.Message
 		certificateRequestMessageHook func(handshake.MessageCertificateRequest) handshake.Message
+		supportedProtocols            []string
 	}
 	sctp struct {
 		maxReceiveBufferSize uint32
@@ -643,6 +643,14 @@ func (e *SettingEngine) SetDTLSCertificateRequestMessageHook(
 	hook func(handshake.MessageCertificateRequest) handshake.Message,
 ) {
 	e.dtls.certificateRequestMessageHook = hook
+}
+
+// SetDTLSSupportedProtocols sets the supported application protocols (ALPN) for the DTLS handshake.
+// Note: RFC 8833 defines two application protocols for WebRTC:
+//   - `webrtc` - mixed media and data communications using SRTP and data channels.
+//   - `c-webrtc` - WebRTC with a promise to protect media confidentiality.
+func (e *SettingEngine) SetDTLSSupportedProtocols(protocols ...string) {
+	e.dtls.supportedProtocols = protocols
 }
 
 // SetSCTPRTOMax sets the maximum retransmission timeout.

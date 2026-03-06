@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2023 The Pion community <https://pion.ly>
+// SPDX-FileCopyrightText: 2026 The Pion community <https://pion.ly>
 // SPDX-License-Identifier: MIT
 
 package webrtc
@@ -98,7 +98,7 @@ func benchmarkDataChannelSend(b *testing.B, numChannels int) {
 	})
 
 	var wg sync.WaitGroup
-	for i := 0; i < numChannels; i++ {
+	for i := range numChannels {
 		label := fmt.Sprintf("dc-%d", i)
 		open[label] = make(chan bool)
 		wg.Add(1)

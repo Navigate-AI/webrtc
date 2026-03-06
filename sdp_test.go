@@ -1,8 +1,7 @@
-// SPDX-FileCopyrightText: 2023 The Pion community <https://pion.ly>
+// SPDX-FileCopyrightText: 2026 The Pion community <https://pion.ly>
 // SPDX-License-Identifier: MIT
 
 //go:build !js
-// +build !js
 
 package webrtc
 
@@ -732,7 +731,7 @@ func TestMediaDescriptionFingerprints(t *testing.T) {
 		},
 	}
 
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		media[i].transceivers[0].setSender(&RTPSender{})
 		media[i].transceivers[0].setDirection(RTPTransceiverDirectionSendonly)
 	}

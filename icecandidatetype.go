@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2023 The Pion community <https://pion.ly>
+// SPDX-FileCopyrightText: 2026 The Pion community <https://pion.ly>
 // SPDX-License-Identifier: MIT
 
 package webrtc
@@ -114,5 +114,6 @@ func (t *ICECandidateType) UnmarshalText(b []byte) error {
 }
 
 func (r ICECandidateType) toICE() ice.CandidateType {
+	//nolint:gosec // G115, no overflow, ICECandidateType matches ice.CandidateType in granularity.
 	return ice.CandidateType(r)
 }
